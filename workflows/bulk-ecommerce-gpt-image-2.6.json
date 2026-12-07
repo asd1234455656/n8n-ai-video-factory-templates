@@ -1,0 +1,62 @@
+{
+  "name": "Bulk E-Commerce Product Images (GPT-Image-2.6 Async - $0.0021/img)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2a2b3c4d-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { sku: 'SKU-101', prompt: 'Minimalist ceramic pour-over coffee dripper on oak countertop, Scandinavian sunlight, studio product shot' } },\n  { json: { sku: 'SKU-102', prompt: 'Matte titanium insulated water bottle beside hiking boots on granite rock, crisp outdoor commercial lighting' } },\n  { json: { sku: 'SKU-103', prompt: 'Organic matcha tin with bamboo whisk on dark slate, overhead flat-lay e-commerce photography' } }\n];"
+      },
+      "id": "2a2b3c4d-0002-4000-8000-000000000002",
+      "name": "SKU Prompt List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-us.ai-tudou.net/v1/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-image-2.6-async\",\n  \"prompt\": \"{{ $json.prompt }}\",\n  \"size\": \"1024x1024\",\n  \"n\": 1\n}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1000
+            }
+          },
+          "retry": {
+            "maxTries": 3,
+            "waitBetweenTries": 2000
+          }
+        }
+      },
+      "id": "2a2b3c4d-0003-4000-8000-000000000003",
+      "name": "Generate Image (GPT-Image-2.6 Async)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{"node": "SKU Prompt List", "type": "main", "index": 0}]]
+    },
+    "SKU Prompt List": {
+      "main": [[{"node": "Generate Image (GPT-Image-2.6 Async)", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

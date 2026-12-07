@@ -1,0 +1,81 @@
+{
+  "name": "Seedream 5.5 Keyframe -> Seedance 2.0 Fast Shorts Factory (Tudou API)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1a2b3c4d-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      scene_id: 'clip-01',\n      image_prompt: 'Cinematic vertical 9:16 keyframe of a futuristic cyberpunk coffee shop in rain, warm tungsten glow, 8k photorealistic',\n      video_prompt: 'Slow camera push-in through raindrop-covered glass as steam rises from a hot latte, subtle neon flicker, 24fps'\n    }\n  },\n  {\n    json: {\n      scene_id: 'clip-02',\n      image_prompt: 'Editorial 9:16 shot of an astronaut standing on a bioluminescent beach at twilight, ultra-detailed',\n      video_prompt: 'Gentle ocean waves glowing blue wash across the sand, slow orbital camera pan'\n    }\n  }\n];"
+      },
+      "id": "1a2b3c4d-0002-4000-8000-000000000002",
+      "name": "Scene Prompt Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-us.ai-tudou.net/v1/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"seedream-5.5-async\",\n  \"prompt\": \"{{ $json.image_prompt }}\",\n  \"size\": \"1024x1792\"\n}",
+        "options": {
+          "retry": {
+            "maxTries": 3,
+            "waitBetweenTries": 2000
+          }
+        }
+      },
+      "id": "1a2b3c4d-0003-4000-8000-000000000003",
+      "name": "Generate Keyframe (Seedream 5.5)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-us.ai-tudou.net/v1/videos/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"seedance-2.0-fast\",\n  \"prompt\": \"{{ $('Scene Prompt Batch').item.json.video_prompt }}\",\n  \"duration\": 5,\n  \"resolution\": \"720p\"\n}",
+        "options": {
+          "retry": {
+            "maxTries": 3,
+            "waitBetweenTries": 3000
+          }
+        }
+      },
+      "id": "1a2b3c4d-0004-4000-8000-000000000004",
+      "name": "Animate Clip (Seedance 2.0 Fast)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{"node": "Scene Prompt Batch", "type": "main", "index": 0}]]
+    },
+    "Scene Prompt Batch": {
+      "main": [[{"node": "Generate Keyframe (Seedream 5.5)", "type": "main", "index": 0}]]
+    },
+    "Generate Keyframe (Seedream 5.5)": {
+      "main": [[{"node": "Animate Clip (Seedance 2.0 Fast)", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
